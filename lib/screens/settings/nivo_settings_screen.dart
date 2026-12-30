@@ -343,11 +343,8 @@ class _NivoSettingsScreenState extends State<NivoSettingsScreen> {
   // ---------------------------------------------------------------------------
   Widget _voiceCard(ThemeData theme) {
     final neuralVoiceOptions = [
-      ('en-GB-RyanNeural', 'Ryan (British Neural - Authentic Nivo)', 'Paul Bettany style, warm, articulate & human'),
-      ('en-GB-ThomasNeural', 'Thomas (British Neural - Conversational)', 'Natural UK cadence and smooth phrasing'),
-      ('en-US-GuyNeural', 'Guy (US Neural - Studio Male)', 'Polished, authoritative US broadcaster tone'),
-      ('en-US-ChristopherNeural', 'Christopher (US Neural - Confident)', 'Direct, crisp and focused'),
-      ('en-IE-EmilyNeural', 'Emily (Irish Neural - F.R.I.D.A.Y.)', 'Charming, brisk Irish accent'),
+      ('en-IN-NeerjaExpressiveNeural', 'Neerja (Indian English, expressive)'),
+      ('en-IN-NeerjaNeural', 'Neerja (Indian English, calm)'),
     ];
 
     return Card(

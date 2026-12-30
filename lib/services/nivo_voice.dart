@@ -6,17 +6,23 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'settings_service.dart';
 
-/// Ultra-realistic Neural Text-To-Speech powered by Microsoft Studio Neural voices.
+/// NIVO's one and only speech output: female, Indian English, calm and confident.
 ///
-/// Produces broadcast-grade natural British human speech (Paul Bettany / NIVO style)
-/// with authentic breathing, cadence, and intonation.
-class EdgeTtsService {
-  EdgeTtsService._();
-  static final EdgeTtsService instance = EdgeTtsService._();
+/// Every spoken line goes through [speak], so two voices can never overlap: a new
+/// line stops the old one, and a stopped line never restarts on the backup voice.
+class NivoVoice {
+  NivoVoice._();
+  static final NivoVoice instance = NivoVoice._();
+
+  static const String englishVoice = 'en-IN-NeerjaExpressiveNeural';
+  static const String tamilVoice = 'ta-IN-PallaviNeural';
+  static const String _rate = '-4%';
+  static const String _pitch = '+0Hz';
 
   static const MethodChannel _channel =
       MethodChannel('com.privateagent/accessibility');
@@ -95,8 +101,10 @@ class EdgeTtsService {
   static const int _cs64Adjustment0 = 0xF2F90B1A;
   static const int _cs64Adjustment1 = 0x0B1A0000;
 
-  bool _isSpeaking = false;
-  bool get isSpeaking => _isSpeaking;
+  final ValueNotifier<bool> isSpeaking = ValueNotifier<bool>(false);
+  final FlutterTts _local = FlutterTts();
+  int _turn = 0;
+  Future<void> _latest = Future<void>.value();
 
   // ---------------------------------------------------------------------------
   // DRM Sec-MS-GEC v2 Cryptographic Implementation
@@ -514,7 +522,7 @@ class EdgeTtsService {
       nivoDir.createSync(recursive: true);
     }
 
-    final key = md5.convert(utf8.encode('$selectedVoice:$text')).toString();
+    final key = md5.convert(utf8.encode('$selectedVoice:$_rate:$_pitch:$text')).toString();
     final cachedFile = File('${nivoDir.path}/$key.mp3');
     if (cachedFile.existsSync() && cachedFile.lengthSync() > 1024) {
       return cachedFile;
@@ -560,7 +568,7 @@ class EdgeTtsService {
           .replaceAll("'", '&apos;');
 
       final ssml =
-          "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='$selectedVoice'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>$escapedText</prosody></voice></speak>";
+          "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='$selectedVoice'><prosody pitch='$_pitch' rate='$_rate' volume='+0%'>$escapedText</prosody></voice></speak>";
 
       final ssmlMsg = 'X-RequestId:$reqId\r\n'
           'Content-Type:application/ssml+xml\r\n'
@@ -606,7 +614,7 @@ class EdgeTtsService {
       }
       return null;
     } catch (e) {
-      debugPrint('[EdgeTtsService] Synthesis failed: $e');
+      debugPrint('[NivoVoice] Synthesis failed: $e');
       return null;
     } finally {
       try {
@@ -615,36 +623,74 @@ class EdgeTtsService {
     }
   }
 
-  /// Synthesizes and plays [text] through Android's native hardware MediaPlayer.
-  ///
-  /// Waits until playback completely finishes so speech is never cut off.
-  Future<bool> speak(String text, {String? voice}) async {
-    try {
-      _isSpeaking = true;
-      final file = await synthesize(text, voice: voice);
-      if (file == null || !file.existsSync()) {
-        _isSpeaking = false;
-        return false;
-      }
-
-      final dynamic result = await _channel.invokeMethod('playAudioFile', {
-        'path': file.path,
-      });
-
-      _isSpeaking = false;
-      return result == true;
-    } catch (e) {
-      _isSpeaking = false;
-      debugPrint('[EdgeTtsService] Speak error: $e');
-      return false;
+  /// Speaks [text], replacing anything already being said. Completes when
+  /// NIVO has finished talking, including any newer line that replaced this one.
+  /// [locale] forces the phone's own voice for another language (translation).
+  Future<void> speak(String text, {String? locale}) async {
+    var current = _run(++_turn, text, locale);
+    _latest = current;
+    await current;
+    while (!identical(current, _latest)) {
+      current = _latest;
+      await current;
     }
   }
 
-  /// Immediately terminates any currently playing audio.
-  Future<void> stop() async {
+  Future<void> _run(int turn, String text, String? locale) async {
+    final clean = sanitize(text);
+    if (clean.isEmpty) return;
+    await _silence();
+    if (turn != _turn) return;
+    isSpeaking.value = true;
     try {
-      _isSpeaking = false;
+      final tamil = RegExp(r'[\u0B80-\u0BFF]').hasMatch(clean);
+      final otherLanguage =
+          locale != null && !locale.startsWith('en') && !locale.startsWith('ta');
+      if (SettingsService.instance.useNeuralVoice && !otherLanguage) {
+        final file =
+            await synthesize(clean, voice: tamil ? tamilVoice : null);
+        if (turn != _turn) return;
+        if (file != null) {
+          final played = await _channel
+              .invokeMethod('playAudioFile', {'path': file.path});
+          // Stopped or replaced: never repeat the line in a second voice.
+          if (turn != _turn || played == true) return;
+        }
+      }
+      // Offline backup, used only when the neural voice could not play.
+      await _local.awaitSpeakCompletion(true);
+      await _local.setLanguage(locale ?? (tamil ? 'ta-IN' : 'en-IN'));
+      await _local.setPitch(1.0);
+      await _local.setSpeechRate(0.48);
+      if (turn != _turn) return;
+      await _local.speak(clean);
+    } catch (e) {
+      debugPrint('[NivoVoice] Speak error: $e');
+    } finally {
+      if (turn == _turn) isSpeaking.value = false;
+    }
+  }
+
+  /// Removes symbols that a synthesizer would read aloud.
+  String sanitize(String text) => text
+      .replaceAll(RegExp(r'\bNIVO\b'), 'Nivo')
+      .replaceAll(RegExp(r'[*#`]'), '')
+      .replaceAll(RegExp(r'[\r\n]+'), ' ')
+      .trim();
+
+  /// Immediately stops all speech.
+  Future<void> stop() async {
+    _turn++;
+    isSpeaking.value = false;
+    await _silence();
+  }
+
+  Future<void> _silence() async {
+    try {
       await _channel.invokeMethod('stopAudio');
+    } catch (_) {}
+    try {
+      await _local.stop();
     } catch (_) {}
   }
 }

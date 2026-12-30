@@ -248,11 +248,11 @@ class SettingsService extends ChangeNotifier {
   }
 
   /// Studio Neural Voice (Edge-TTS) for ultra-realistic human speech.
-  /// Defaults to en-GB-RyanNeural (Paul Bettany British NIVO style).
+  /// Defaults to the female Indian English NIVO voice.
   String get nivoNeuralVoice =>
-      _prefs?.getString('nivo_neural_voice') ?? 'en-GB-RyanNeural';
+      _prefs?.getString('nivo_voice_id') ?? 'en-IN-NeerjaExpressiveNeural';
   Future<void> setNivoNeuralVoice(String value) async {
-    await _prefs?.setString('nivo_neural_voice', value);
+    await _prefs?.setString('nivo_voice_id', value);
     notifyListeners();
   }
 

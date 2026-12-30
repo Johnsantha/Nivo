@@ -457,8 +457,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isAlwaysOn = _settings.nivoAlwaysOn;
     final persona = PersonalityService.instance.archetype.name.toUpperCase();
     final voice = _settings.nivoNeuralVoice.split('-').length > 2
-        ? _settings.nivoNeuralVoice.split('-')[2].replaceAll('Neural', '')
-        : 'Ryan';
+        ? _settings.nivoNeuralVoice.split('-')[2].replaceAll('Neural', '').replaceAll('Expressive', '')
+        : 'Neerja';
 
     return GlassCard(
       borderRadius: 22,

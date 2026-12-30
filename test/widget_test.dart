@@ -185,7 +185,7 @@ void main() {
 
       expect(settings.nivoAlwaysOn, isTrue);
       expect(settings.nivoVoice, 'paul');
-      expect(settings.nivoNeuralVoice, 'en-GB-RyanNeural');
+      expect(settings.nivoNeuralVoice, 'en-IN-NeerjaExpressiveNeural');
       expect(settings.useNeuralVoice, isTrue);
       expect(settings.nivoWorkflowsEnabled, isTrue);
 

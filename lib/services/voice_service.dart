@@ -1,12 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'edge_tts_service.dart';
-import 'settings_service.dart';
+import 'nivo_voice.dart';
 
 /// Voice interaction: native continuous speech-to-text for commands,
 /// and high-quality studio text-to-speech for vocal responses.
@@ -18,14 +14,11 @@ class VoiceService {
 
   static const MethodChannel _nativeSpeechChannel =
       MethodChannel('com.privateagent/speech');
-  final FlutterTts _tts = FlutterTts();
 
   bool _speechReady = false;
-  bool _ttsReady = false;
   bool _listening = false;
-  Completer<void>? _speakCompleter;
 
-  final ValueNotifier<bool> isSpeaking = ValueNotifier<bool>(false);
+  ValueNotifier<bool> get isSpeaking => NivoVoice.instance.isSpeaking;
   final ValueNotifier<double> soundLevel = ValueNotifier<double>(0.0);
   final ValueNotifier<bool> listeningNotifier = ValueNotifier<bool>(false);
 
@@ -95,104 +88,6 @@ class VoiceService {
     return _speechReady;
   }
 
-  Future<void> initTts({String? voiceProfile}) async {
-    final profile = voiceProfile ?? SettingsService.instance.nivoVoice;
-    try {
-      switch (profile) {
-        case 'friday':
-          await _tts.setLanguage('en-IE');
-          await _tts.setPitch(1.05);
-          await _tts.setSpeechRate(0.52);
-          break;
-        case 'stark':
-          await _tts.setLanguage('en-US');
-          await _tts.setPitch(0.95);
-          await _tts.setSpeechRate(0.55);
-          break;
-        case 'kip':
-          await _tts.setLanguage('en-GB');
-          await _tts.setPitch(0.78);
-          await _tts.setSpeechRate(0.48);
-          break;
-        case 'cortana':
-          await _tts.setLanguage('en-US');
-          await _tts.setPitch(1.10);
-          await _tts.setSpeechRate(0.52);
-          break;
-        case 'paul':
-        default:
-          await _tts.setLanguage('en-GB');
-          await _tts.setPitch(0.86);
-          await _tts.setSpeechRate(0.48);
-
-          try {
-            final dynamic voices = await _tts.getVoices;
-            if (voices is List && voices.isNotEmpty) {
-              for (final v in voices) {
-                if (v is Map) {
-                  final name = (v['name'] ?? '').toString().toLowerCase();
-                  final locale = (v['locale'] ?? '').toString().toLowerCase();
-                  if (locale.contains('en-gb') || locale.contains('en_gb')) {
-                    if (name.contains('gbd') ||
-                        name.contains('gbb') ||
-                        name.contains('male') ||
-                        name.contains('-r-') ||
-                        name.contains('language') && name.contains('b')) {
-                      await _tts.setVoice({
-                        'name': v['name'].toString(),
-                        'locale': v['locale'].toString(),
-                      });
-                      break;
-                    }
-                  }
-                }
-              }
-            }
-          } catch (_) {}
-          break;
-      }
-
-      await _tts.awaitSpeakCompletion(true);
-
-      _tts.setStartHandler(() {
-        isSpeaking.value = true;
-      });
-      _tts.setCompletionHandler(() {
-        isSpeaking.value = false;
-        if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
-          _speakCompleter!.complete();
-        }
-      });
-      _tts.setErrorHandler((_) {
-        isSpeaking.value = false;
-        if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
-          _speakCompleter!.complete();
-        }
-      });
-      _tts.setCancelHandler(() {
-        isSpeaking.value = false;
-        if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
-          _speakCompleter!.complete();
-        }
-      });
-
-      _ttsReady = true;
-    } catch (_) {
-      try {
-        await _tts.setLanguage('en-US');
-        _ttsReady = true;
-      } catch (_) {
-        _ttsReady = false;
-      }
-    }
-  }
-
-  /// Forces re-initialization of TTS with a new voice profile.
-  Future<void> reconfigureVoice([String? profile]) async {
-    _ttsReady = false;
-    await initTts(voiceProfile: profile);
-  }
-
   /// Starts native continuous speech recognition.
   /// [onResult] receives primary recognized words, isFinal, and N-best candidates.
   Future<bool> startListening({
@@ -244,80 +139,14 @@ class VoiceService {
     } catch (_) {}
   }
 
-  /// Sanitizes text so speech synthesizers pronounce acronyms like Nivo naturally
-  /// instead of spelling out letters like "J dot A dot R dot V dot I dot S".
-  String sanitizeForSpeech(String text) {
-    return text
-        .replaceAll(RegExp(r'J\.A\.R\.V\.I\.S\.?', caseSensitive: false), 'Nivo')
-        .replaceAll(RegExp(r'\bJ\.A\.R\.V\.I\.S\b', caseSensitive: false), 'Nivo')
-        .replaceAll(RegExp(r'J\s*\.\s*A\s*\.\s*R\s*\.\s*V\s*\.\s*I\s*\.\s*S\.?', caseSensitive: false), 'Nivo')
-        .replaceAll(RegExp(r'\bNIVO\b'), 'Nivo')
-        .replaceAll('*', '')
-        .replaceAll('#', '')
-        .replaceAll('`', '')
-        .replaceAll(RegExp(r'[\r\n]+'), ' ')
-        .trim();
-  }
-
-  bool _isTamil(String text) => RegExp(r'[\u0B80-\u0BFF]').hasMatch(text);
+  String sanitizeForSpeech(String text) => NivoVoice.instance.sanitize(text);
 
   Future<void> speak(String text) async {
-    final clean = sanitizeForSpeech(text);
-    if (clean.isEmpty) return;
-
-    // Temporarily pause microphone while speaking to eliminate echo and feedback
-    final wasListening = _listening;
-    if (wasListening) {
-      await stopListening();
-    }
-
-    await stopSpeaking();
-    isSpeaking.value = true;
-
-    try {
-      // 1. Try Ultra-Realistic Studio Neural Voice if enabled
-      if (SettingsService.instance.useNeuralVoice) {
-        try {
-          final played = await EdgeTtsService.instance.speak(clean,
-              voice: _isTamil(clean) ? 'ta-IN-ValluvarNeural' : null);
-          if (played) {
-            return;
-          }
-        } catch (e) {
-          debugPrint('[VoiceService] Neural voice error, falling back to local TTS: $e');
-        }
-      }
-
-      // 2. Fall back to local FlutterTts (offline safe)
-      await initTts();
-      if (!_ttsReady) {
-        return;
-      }
-      try {
-        _speakCompleter = Completer<void>();
-        final tamil = _isTamil(clean);
-        if (tamil) await _tts.setLanguage('ta-IN');
-        await _tts.speak(clean);
-        // Wait for audio synthesis and speaker playback to finish completely
-        await _speakCompleter?.future;
-      } catch (_) {
-      } finally {
-        _speakCompleter = null;
-        if (_isTamil(clean)) await _tts.setLanguage('en-US');
-      }
-    } finally {
-      isSpeaking.value = false;
-    }
+    if (sanitizeForSpeech(text).isEmpty) return;
+    // Pause the microphone while speaking so NIVO does not hear itself.
+    if (_listening) await stopListening();
+    await NivoVoice.instance.speak(text);
   }
 
-  Future<void> stopSpeaking() async {
-    try {
-      await EdgeTtsService.instance.stop();
-      await _tts.stop();
-      isSpeaking.value = false;
-      if (_speakCompleter != null && !_speakCompleter!.isCompleted) {
-        _speakCompleter!.complete();
-      }
-    } catch (_) {}
-  }
+  Future<void> stopSpeaking() => NivoVoice.instance.stop();
 }
