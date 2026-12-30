@@ -533,6 +533,6 @@ Nivo/
 
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
 
-Architected, designed, and engineered by **Abuzar**. All rights reserved.
+Architected, designed, and engineered by **Santa**. All rights reserved.
 
 *Built for privacy enthusiasts, power users, and anyone who ever dreamed of carrying a genuine, autonomous NIVO in their pocket.*
