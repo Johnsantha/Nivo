@@ -191,13 +191,13 @@ void main() {
 
       await settings.setNivoAlwaysOn(false);
       await settings.setNivoVoice('friday');
-      await settings.setNivoNeuralVoice('en-US-GuyNeural');
+      await settings.setNivoNeuralVoice('en-IN-PrabhatNeural');
       await settings.setUseNeuralVoice(false);
       await settings.setNivoWorkflowsEnabled(false);
 
       expect(settings.nivoAlwaysOn, isFalse);
       expect(settings.nivoVoice, 'friday');
-      expect(settings.nivoNeuralVoice, 'en-US-GuyNeural');
+      expect(settings.nivoNeuralVoice, 'en-IN-PrabhatNeural');
       expect(settings.useNeuralVoice, isFalse);
       expect(settings.nivoWorkflowsEnabled, isFalse);
     });

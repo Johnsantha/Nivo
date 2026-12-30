@@ -1,6 +1,6 @@
 # NIVO voice: implementation plan
 
-**Target voice:** female, Indian English, calm and confident, natural and friendly.
+**Target voice:** female by default (male optional), Indian English, calm and confident, natural and friendly.
 **Unchanged:** AI providers and speech recognition.
 
 ## Why two voices played
@@ -11,7 +11,10 @@
 
 ## Phase 1: one voice pipeline (done in this change)
 - `lib/services/nivo_voice.dart` is the only speech output.
-- English: `en-IN-NeerjaExpressiveNeural`. Tamil: `ta-IN-PallaviNeural`.
+- Female (default): `en-IN-NeerjaExpressiveNeural`, Tamil `ta-IN-PallaviNeural`.
+- Male: `en-IN-PrabhatNeural`, Tamil `ta-IN-ValluvarNeural`.
+- Female/Male switch and voice test in NIVO Settings; the choice is saved.
+- No backup voice once neural playback has started.
 - A newer line replaces the older one; a replaced line never falls back.
 - Removed the male voice profiles and `edge_tts_service.dart`.
 

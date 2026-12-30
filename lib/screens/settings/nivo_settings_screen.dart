@@ -18,6 +18,7 @@ import '../../services/settings_service.dart';
 import '../../services/smart_home_service.dart';
 import '../../services/system_diagnostics_service.dart';
 import '../../services/vision_perception_service.dart';
+import '../../services/nivo_voice.dart';
 import '../../services/voice_service.dart';
 import '../../services/workflow_service.dart';
 import '../../widgets/air_gestures_hud_widget.dart';
@@ -342,11 +343,6 @@ class _NivoSettingsScreenState extends State<NivoSettingsScreen> {
   // 1. Voice & Speech Synthesis Card
   // ---------------------------------------------------------------------------
   Widget _voiceCard(ThemeData theme) {
-    final neuralVoiceOptions = [
-      ('en-IN-NeerjaExpressiveNeural', 'Neerja (Indian English, expressive)'),
-      ('en-IN-NeerjaNeural', 'Neerja (Indian English, calm)'),
-    ];
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -402,7 +398,7 @@ class _NivoSettingsScreenState extends State<NivoSettingsScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Select the studio human voice for Nivo spoken responses.',
+              'Choose the Indian English voice for Nivo. Tamil replies follow the same choice.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -411,36 +407,26 @@ class _NivoSettingsScreenState extends State<NivoSettingsScreen> {
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _settings.nivoNeuralVoice,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                  child: SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(
+                        value: NivoVoice.englishVoice,
+                        label: Text('Female'),
                       ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      ButtonSegment(
+                        value: NivoVoice.maleEnglishVoice,
+                        label: Text('Male'),
                       ),
-                    ),
-                    items: neuralVoiceOptions.map((opt) {
-                      return DropdownMenuItem<String>(
-                        value: opt.$1,
-                        child: Text(
-                          opt.$2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (newVoice) async {
-                      if (newVoice != null) {
-                        await _settings.setNivoNeuralVoice(newVoice);
-                        setState(() {});
-                      }
+                    ],
+                    selected: {
+                      _settings.nivoNeuralVoice == NivoVoice.maleEnglishVoice
+                          ? NivoVoice.maleEnglishVoice
+                          : NivoVoice.englishVoice,
+                    },
+                    onSelectionChanged: (choice) async {
+                      await NivoVoice.instance.stop();
+                      await _settings.setNivoNeuralVoice(choice.first);
+                      setState(() {});
                     },
                   ),
                 ),

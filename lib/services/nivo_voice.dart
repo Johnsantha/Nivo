@@ -11,7 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'settings_service.dart';
 
-/// NIVO's one and only speech output: female, Indian English, calm and confident.
+/// NIVO's one and only speech output: Indian English, female (default) or male.
 ///
 /// Every spoken line goes through [speak], so two voices can never overlap: a new
 /// line stops the old one, and a stopped line never restarts on the backup voice.
@@ -20,7 +20,9 @@ class NivoVoice {
   static final NivoVoice instance = NivoVoice._();
 
   static const String englishVoice = 'en-IN-NeerjaExpressiveNeural';
+  static const String maleEnglishVoice = 'en-IN-PrabhatNeural';
   static const String tamilVoice = 'ta-IN-PallaviNeural';
+  static const String maleTamilVoice = 'ta-IN-ValluvarNeural';
   static const String _rate = '-4%';
   static const String _pitch = '+0Hz';
 
@@ -647,12 +649,20 @@ class NivoVoice {
       final otherLanguage =
           locale != null && !locale.startsWith('en') && !locale.startsWith('ta');
       if (SettingsService.instance.useNeuralVoice && !otherLanguage) {
-        final file =
-            await synthesize(clean, voice: tamil ? tamilVoice : null);
+        final male =
+            SettingsService.instance.nivoNeuralVoice == maleEnglishVoice;
+        final file = await synthesize(clean,
+            voice: tamil ? (male ? maleTamilVoice : tamilVoice) : null);
         if (turn != _turn) return;
         if (file != null) {
-          final played = await _channel
-              .invokeMethod('playAudioFile', {'path': file.path});
+          // false or an error here means playback never started.
+          Object? played = false;
+          try {
+            played = await _channel
+                .invokeMethod('playAudioFile', {'path': file.path});
+          } on PlatformException catch (e) {
+            debugPrint('[NivoVoice] Playback could not start: $e');
+          }
           // Stopped or replaced: never repeat the line in a second voice.
           if (turn != _turn || played == true) return;
         }

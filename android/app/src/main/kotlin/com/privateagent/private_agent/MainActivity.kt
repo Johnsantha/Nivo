@@ -967,7 +967,11 @@ class MainActivity : FlutterActivity() {
                             }
                             mediaPlayer = android.media.MediaPlayer().apply {
                                 setDataSource(path)
-                                setOnPreparedListener { start() }
+                                var started = false
+                                setOnPreparedListener {
+                                    start()
+                                    started = true
+                                }
                                 setOnCompletionListener {
                                     release()
                                     mediaPlayer = null
@@ -977,7 +981,9 @@ class MainActivity : FlutterActivity() {
                                 setOnErrorListener { _, what, extra ->
                                     release()
                                     mediaPlayer = null
-                                    playResult?.error("PLAY_ERROR", "MediaPlayer error $what extra $extra", null)
+                                    android.util.Log.w("NIVO_VOICE", "MediaPlayer error $what extra $extra")
+                                    // true = audio already started, so no backup voice
+                                    playResult?.success(started)
                                     playResult = null
                                     true
                                 }
