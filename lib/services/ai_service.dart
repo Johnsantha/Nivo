@@ -19,8 +19,8 @@ class AiException implements Exception {
       statusCode == null ? message : 'HTTP $statusCode: $message';
 }
 
-/// Structured intent classification result for JARVIS mode.
-enum JarvisIntentType {
+/// Structured intent classification result for NIVO mode.
+enum NivoIntentType {
   chat,
   action,
   system,
@@ -55,14 +55,14 @@ enum JarvisIntentType {
   networkAudit,
 }
 
-class JarvisIntent {
-  final JarvisIntentType type;
+class NivoIntent {
+  final NivoIntentType type;
   final String spoken;
   final String? actionGoal;
   final String? systemCommand;
   final String? toolArg;
 
-  const JarvisIntent({
+  const NivoIntent({
     required this.type,
     required this.spoken,
     this.actionGoal,
@@ -70,19 +70,19 @@ class JarvisIntent {
     this.toolArg,
   });
 
-  factory JarvisIntent.fallback(String command) {
+  factory NivoIntent.fallback(String command) {
     final lower = command.toLowerCase().trim();
 
-    // 0. Jarvis Eye Optical Vision check
+    // 0. Nivo Eye Optical Vision check
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
         lower.contains('inspect this') ||
-        lower.contains('jarvis eye') ||
+        lower.contains('nivo eye') ||
         lower.contains('what do you see')) {
-      return JarvisIntent(
-        type: JarvisIntentType.vision,
-        spoken: 'Jarvis Eye optical sensors active, sir.',
+      return NivoIntent(
+        type: NivoIntentType.vision,
+        spoken: 'Nivo Eye optical sensors active, sir.',
         toolArg: command,
       );
     }
@@ -94,8 +94,8 @@ class JarvisIntent {
         lower.startsWith('save macro') ||
         lower.startsWith('replay macro') ||
         lower.startsWith('run macro')) {
-      return JarvisIntent(
-        type: JarvisIntentType.macro,
+      return NivoIntent(
+        type: NivoIntentType.macro,
         spoken: 'Accessing autonomous macro recorder, sir.',
         toolArg: command,
       );
@@ -111,8 +111,8 @@ class JarvisIntent {
         lower.contains('turn on light') ||
         lower.contains('turn off light') ||
         lower.contains('desk lamp')) {
-      return JarvisIntent(
-        type: JarvisIntentType.smartHome,
+      return NivoIntent(
+        type: NivoIntentType.smartHome,
         spoken: 'Accessing smart home and IoT telemetry, sir.',
         toolArg: command,
       );
@@ -124,8 +124,8 @@ class JarvisIntent {
         lower.contains('drive time') ||
         lower.contains('when should i leave') ||
         lower.contains('travel time')) {
-      return JarvisIntent(
-        type: JarvisIntentType.commute,
+      return NivoIntent(
+        type: NivoIntentType.commute,
         spoken: 'Analyzing traffic conditions and commute routes, sir.',
         toolArg: command,
       );
@@ -149,8 +149,8 @@ class JarvisIntent {
           lower.contains('stop') ||
           lower.contains('cancel') ||
           lower.contains('stand down');
-      return JarvisIntent(
-        type: JarvisIntentType.workflow,
+      return NivoIntent(
+        type: NivoIntentType.workflow,
         spoken: isDisarm
             ? 'Standing down Sentry Protocol, sir. Security watchdog disarmed.'
             : 'Sentry Protocol active, sir. Motion sensors armed. Security perimeter established.',
@@ -165,8 +165,8 @@ class JarvisIntent {
         lower.contains('touchless') ||
         lower.contains('hand wave gesture')) {
       final isOff = lower.contains('off') || lower.contains('disable') || lower.contains('deactivat') || lower.contains('stop');
-      return JarvisIntent(
-        type: JarvisIntentType.airGestures,
+      return NivoIntent(
+        type: NivoIntentType.airGestures,
         spoken: isOff
             ? 'Air gesture sensors disengaged, sir.'
             : 'Zero-touch air gestures engaged, sir. Proximity sensors active.',
@@ -181,8 +181,8 @@ class JarvisIntent {
         lower.contains('charge speed') ||
         lower.contains('charging wattage') ||
         lower.contains('charging speed')) {
-      return JarvisIntent(
-        type: JarvisIntentType.chargingTelemetry,
+      return NivoIntent(
+        type: NivoIntentType.chargingTelemetry,
         spoken: 'Accessing Arc Reactor charging telemetry, sir.',
         toolArg: command,
       );
@@ -194,8 +194,8 @@ class JarvisIntent {
         lower.contains('voice translator') ||
         lower.startsWith('translate between') ||
         lower.contains('diplomat translator')) {
-      return JarvisIntent(
-        type: JarvisIntentType.polyglotDiplomat,
+      return NivoIntent(
+        type: NivoIntentType.polyglotDiplomat,
         spoken: 'Polyglot Diplomat initialized, sir.',
         toolArg: command,
       );
@@ -206,8 +206,8 @@ class JarvisIntent {
         lower.contains('deceptive lockout') ||
         lower.contains('kernel panic screen') ||
         lower.contains('emergency lockdown')) {
-      return JarvisIntent(
-        type: JarvisIntentType.codeBlack,
+      return NivoIntent(
+        type: NivoIntentType.codeBlack,
         spoken: 'Code Black deceptive lockout protocol engaging, sir.',
         toolArg: command,
       );
@@ -219,8 +219,8 @@ class JarvisIntent {
         lower.contains('screen copilot') ||
         lower.contains('screen assistant')) {
       final isOff = lower.contains('hide') || lower.contains('close') || lower.contains('stop') || lower.contains('dismiss');
-      return JarvisIntent(
-        type: JarvisIntentType.floatingCopilot,
+      return NivoIntent(
+        type: NivoIntentType.floatingCopilot,
         spoken: isOff ? 'Floating co-pilot dismissed, sir.' : 'Holographic floating co-pilot active, sir.',
         toolArg: command,
       );
@@ -234,8 +234,8 @@ class JarvisIntent {
         lower.contains('airspace radar') ||
         lower.contains('where is the iss') ||
         lower.contains('satellite pass')) {
-      return JarvisIntent(
-        type: JarvisIntentType.airspaceRadar,
+      return NivoIntent(
+        type: NivoIntentType.airspaceRadar,
         spoken: 'Scanning regional airspace and orbital tracking feeds, sir.',
         toolArg: command,
       );
@@ -246,8 +246,8 @@ class JarvisIntent {
         lower.startsWith('process this dump') ||
         lower.startsWith('decouple:') ||
         (lower.contains(' and ') && (lower.contains('remind') || lower.contains('schedule')) && (lower.contains('draft') || lower.contains('whatsapp') || lower.contains('todo') || lower.contains('calculate')))) {
-      return JarvisIntent(
-        type: JarvisIntentType.multiTaskDump,
+      return NivoIntent(
+        type: NivoIntentType.multiTaskDump,
         spoken: 'Deconstructing chaotic multi-task dump into parallel directives, sir.',
         toolArg: command,
       );
@@ -262,8 +262,8 @@ class JarvisIntent {
         lower.contains('split this bill') ||
         lower.contains('solve math') ||
         lower.contains('analyze circuit')) {
-      return JarvisIntent(
-        type: JarvisIntentType.opticalSolver,
+      return NivoIntent(
+        type: NivoIntentType.opticalSolver,
         spoken: 'Real-time optical HUD solver active, sir.',
         toolArg: command,
       );
@@ -277,8 +277,8 @@ class JarvisIntent {
         lower.contains('network devices') ||
         lower.contains('network security') ||
         lower.contains('port scan')) {
-      return JarvisIntent(
-        type: JarvisIntentType.networkAudit,
+      return NivoIntent(
+        type: NivoIntentType.networkAudit,
         spoken: 'Initiating tactical network cyber security audit, sir.',
         toolArg: command,
       );
@@ -289,8 +289,8 @@ class JarvisIntent {
         lower.contains('morning briefing') ||
         lower.contains('start my morning') ||
         lower.contains('morning routine')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.routine,
+      return const NivoIntent(
+        type: NivoIntentType.routine,
         spoken: 'Good morning, sir. Preparing your morning briefing now.',
         toolArg: 'morning',
       );
@@ -303,8 +303,8 @@ class JarvisIntent {
         lower.contains('bedtime routine') ||
         lower == 'time for bed') &&
         !lower.contains('story')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.routine,
+      return const NivoIntent(
+        type: NivoIntentType.routine,
         spoken: 'Initiating Night Protocol for you now, sir.',
         toolArg: 'evening',
       );
@@ -317,8 +317,8 @@ class JarvisIntent {
         lower.contains('solana') ||
         lower.contains('stock market') ||
         lower.contains('btc price')) {
-      return JarvisIntent(
-        type: JarvisIntentType.finance,
+      return NivoIntent(
+        type: NivoIntentType.finance,
         spoken: 'Scanning financial markets and cryptocurrency telemetry, sir.',
         toolArg: command,
       );
@@ -331,8 +331,8 @@ class JarvisIntent {
         lower.contains('cricket') ||
         lower.contains('nba') ||
         lower.contains('premier league')) {
-      return JarvisIntent(
-        type: JarvisIntentType.sports,
+      return NivoIntent(
+        type: NivoIntentType.sports,
         spoken: 'Checking sports feeds and match fixtures, sir.',
         toolArg: command,
       );
@@ -347,8 +347,8 @@ class JarvisIntent {
         lower == 'my tasks' ||
         lower == 'show tasks' ||
         lower.contains('pending tasks')) {
-      return JarvisIntent(
-        type: JarvisIntentType.todo,
+      return NivoIntent(
+        type: NivoIntentType.todo,
         spoken: 'Accessing your task agenda, sir.',
         toolArg: command,
       );
@@ -361,8 +361,8 @@ class JarvisIntent {
         lower.contains('search my notes') ||
         lower.contains('in my notes') ||
         lower.contains('what did i note')) {
-      return JarvisIntent(
-        type: JarvisIntentType.notes,
+      return NivoIntent(
+        type: NivoIntentType.notes,
         spoken: 'Accessing your personal knowledge base, sir.',
         toolArg: command,
       );
@@ -375,8 +375,8 @@ class JarvisIntent {
         lower.startsWith('remind me to ') ||
         lower.startsWith('set a reminder') ||
         lower.contains('reminder for')) {
-      return JarvisIntent(
-        type: JarvisIntentType.calendar,
+      return NivoIntent(
+        type: NivoIntentType.calendar,
         spoken: 'Accessing your calendar schedule and reminders, sir.',
         toolArg: command,
       );
@@ -389,8 +389,8 @@ class JarvisIntent {
         lower.contains('read mail') ||
         lower.contains('draft reply') ||
         lower.contains('summarize email')) {
-      return JarvisIntent(
-        type: JarvisIntentType.email,
+      return NivoIntent(
+        type: NivoIntentType.email,
         spoken: 'Accessing email stream, sir.',
         toolArg: command,
       );
@@ -407,8 +407,8 @@ class JarvisIntent {
         lower.startsWith('send text') ||
         lower.startsWith('send sms') ||
         lower.startsWith('text to ')) {
-      return JarvisIntent(
-        type: JarvisIntentType.message,
+      return NivoIntent(
+        type: NivoIntentType.message,
         spoken: 'Accessing communications telemetry, sir.',
         toolArg: command,
       );
@@ -420,8 +420,8 @@ class JarvisIntent {
         lower.contains('explain this screen') ||
         lower.contains('describe screen') ||
         lower.contains('what do you see')) {
-      return JarvisIntent(
-        type: JarvisIntentType.vision,
+      return NivoIntent(
+        type: NivoIntentType.vision,
         spoken: 'Observing your active screen display now, sir.',
         toolArg: command,
       );
@@ -432,8 +432,8 @@ class JarvisIntent {
         lower.startsWith('plan a trip') ||
         lower.startsWith('plan my travel') ||
         lower.contains('plan and book')) {
-      return JarvisIntent(
-        type: JarvisIntentType.multistep,
+      return NivoIntent(
+        type: NivoIntentType.multistep,
         spoken: 'Initiating multi-step executive planning sequence, sir.',
         toolArg: command,
       );
@@ -444,8 +444,8 @@ class JarvisIntent {
         lower.contains('headline') ||
         lower.contains('what happened today') ||
         lower.contains('breaking news')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.news,
+      return const NivoIntent(
+        type: NivoIntentType.news,
         spoken: 'Accessing live breaking news channels, sir.',
       );
     }
@@ -458,29 +458,29 @@ class JarvisIntent {
 
     if (!isQuestion) {
       if (RegExp(r'\b(study mode|study protocol|study session|start studying)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
+        return const NivoIntent(
+          type: NivoIntentType.workflow,
           spoken: 'Initiating Study Protocol, sir.',
           toolArg: 'study',
         );
       }
       if (RegExp(r'\b(sleep mode|sleep protocol|night mode|night protocol|goodnight|bedtime|go to sleep)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
+        return const NivoIntent(
+          type: NivoIntentType.workflow,
           spoken: 'Activating Night Protocol, sir.',
           toolArg: 'night',
         );
       }
       if (RegExp(r'\b(work mode|work protocol|focus mode|focus protocol|deep work)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
+        return const NivoIntent(
+          type: NivoIntentType.workflow,
           spoken: 'Focus Protocol engaged, sir.',
           toolArg: 'work',
         );
       }
       if (RegExp(r'\b(cinema mode|cinema protocol|movie mode|theatre mode)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
+        return const NivoIntent(
+          type: NivoIntentType.workflow,
           spoken: 'Cinema Mode active, sir.',
           toolArg: 'cinema',
         );
@@ -489,8 +489,8 @@ class JarvisIntent {
 
     // Fast battery check
     if (lower.contains('battery') || lower.contains('charging')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.battery,
+      return const NivoIntent(
+        type: NivoIntentType.battery,
         spoken: 'Checking battery status, sir.',
       );
     }
@@ -501,8 +501,8 @@ class JarvisIntent {
       if (lower.contains(' in ')) {
         city = lower.split(' in ').last.trim();
       }
-      return JarvisIntent(
-        type: JarvisIntentType.weather,
+      return NivoIntent(
+        type: NivoIntentType.weather,
         spoken: 'Accessing meteorological telemetry, sir.',
         toolArg: city,
       );
@@ -511,23 +511,23 @@ class JarvisIntent {
     // Fast date/time check
     if (RegExp(r'\b(what time is it|what time|current time|what is the time|what date|what day is it|today\x27s date)\b').hasMatch(lower) ||
         (lower == 'time' || lower == 'date')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.datetime,
+      return const NivoIntent(
+        type: NivoIntentType.datetime,
         spoken: 'Checking temporal diagnostics, sir.',
       );
     }
 
     // Fast flashlight check
     if (lower.contains('flashlight on') || lower.contains('torch on')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.torch,
+      return const NivoIntent(
+        type: NivoIntentType.torch,
         spoken: 'Engaging flashlight, sir.',
         toolArg: 'on',
       );
     }
     if (lower.contains('flashlight off') || lower.contains('torch off')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.torch,
+      return const NivoIntent(
+        type: NivoIntentType.torch,
         spoken: 'Deactivating flashlight, sir.',
         toolArg: 'off',
       );
@@ -542,8 +542,8 @@ class JarvisIntent {
           .replaceFirst('search for ', '')
           .replaceFirst('tell me about ', '')
           .trim();
-      return JarvisIntent(
-        type: JarvisIntentType.webSearch,
+      return NivoIntent(
+        type: NivoIntentType.webSearch,
         spoken: 'Searching the live web for you now, sir.',
         toolArg: query.isNotEmpty ? query : command,
       );
@@ -552,8 +552,8 @@ class JarvisIntent {
     if (lower.contains('volume up') ||
         lower.contains('louder') ||
         lower.contains('increase volume')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
+      return const NivoIntent(
+        type: NivoIntentType.system,
         spoken: 'Increasing volume, sir.',
         systemCommand: 'volume_up',
       );
@@ -561,36 +561,36 @@ class JarvisIntent {
     if (lower.contains('volume down') ||
         lower.contains('quieter') ||
         lower.contains('lower volume')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
+      return const NivoIntent(
+        type: NivoIntentType.system,
         spoken: 'Lowering volume, sir.',
         systemCommand: 'volume_down',
       );
     }
     if (lower.contains('mute') || lower.contains('silence')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
+      return const NivoIntent(
+        type: NivoIntentType.system,
         spoken: 'Muting audio, sir.',
         systemCommand: 'mute',
       );
     }
     if (lower.contains('screenshot') || lower.contains('screen shot')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
+      return const NivoIntent(
+        type: NivoIntentType.system,
         spoken: 'Capturing screen now, sir.',
         systemCommand: 'screenshot',
       );
     }
     if (lower.contains('home screen') || lower == 'go home' || lower == 'home') {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
+      return const NivoIntent(
+        type: NivoIntentType.system,
         spoken: 'Navigating to home screen, sir.',
         systemCommand: 'home',
       );
     }
     if (lower == 'go back' || lower == 'back') {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
+      return const NivoIntent(
+        type: NivoIntentType.system,
         spoken: 'Going back, sir.',
         systemCommand: 'back',
       );
@@ -603,14 +603,14 @@ class JarvisIntent {
         lower.startsWith('install ') ||
         lower.startsWith('download ') ||
         lower.startsWith('search ')) {
-      return JarvisIntent(
-        type: JarvisIntentType.action,
+      return NivoIntent(
+        type: NivoIntentType.action,
         spoken: 'Right away, sir. Executing command.',
         actionGoal: command,
       );
     }
-    return const JarvisIntent(
-      type: JarvisIntentType.chat,
+    return const NivoIntent(
+      type: NivoIntentType.chat,
       spoken: '',
     );
   }
@@ -639,7 +639,7 @@ class AiService {
     return '''
 $hermes
 
-You are PrivateAgent, an autonomous Android UI automation agent.
+You are NIVO, an autonomous Android UI automation agent.
 ${memory.isNotEmpty ? '$memory\n' : ''}
 You receive the user's GOAL and a simplified dump of the currently visible
 UI elements. Each line looks like:
@@ -693,7 +693,7 @@ $hermes
 $persona
 
 ${memory.isNotEmpty ? '$memory\n' : ''}
-You are Jarvis, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
+You are Nivo, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
 Chat naturally: answer questions, explain concepts, brainstorm, write, triage, summarize, and assist with daily life.
 Address the user respectfully as "sir" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
 Markdown formatting is supported.
@@ -711,7 +711,7 @@ HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
 - Vary your openings and closings naturally. You may organically ask a contextual follow-up or simply conclude with poise.
 
 You cannot directly tap the screen in this mode. If the user asks you to perform physical device actions
-(tapping, typing in other apps), inform them they can switch to Agent or JARVIS mode using the mode switcher.
+(tapping, typing in other apps), inform them they can switch to Agent or NIVO mode using the mode switcher.
 ''';
   }
 
@@ -840,7 +840,7 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
         'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'JARVIS',
+        'X-Title': 'NIVO',
       },
     };
 
@@ -907,8 +907,8 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
     }
   }
 
-  /// Evaluates and classifies a user command in JARVIS mode.
-  Future<JarvisIntent> interpretJarvisCommand({
+  /// Evaluates and classifies a user command in NIVO mode.
+  Future<NivoIntent> interpretNivoCommand({
     required String speech,
     List<Map<String, String>> history = const [],
   }) async {
@@ -932,7 +932,7 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "calendar": Calendar schedule, meetings, and reminders (schedule, reschedule, reminders).
 - "email": Email triage, summarization, and drafting replies.
 - "message": Message drafting and sending for WhatsApp, SMS, and Email.
-- "vision": Jarvis Eye optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
+- "vision": Nivo Eye optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
 - "multistep": Multi-step agentic task planning ("plan my trip and book it").
 - "smart_home": Home Assistant / IoT smart devices (turn on/off/dim lights, triggers scenes).
 - "commute": Real-time traffic warnings, travel duration, departure time alerts.
@@ -993,154 +993,154 @@ Respond with ONLY a single JSON object:
               decoded['spoken']?.toString() ?? 'At your service, sir.';
           final toolArg = decoded['tool_arg']?.toString();
 
-          JarvisIntentType type;
+          NivoIntentType type;
           switch (typeStr) {
             case 'routine':
-              type = JarvisIntentType.routine;
+              type = NivoIntentType.routine;
               break;
             case 'finance':
             case 'crypto':
             case 'stock':
-              type = JarvisIntentType.finance;
+              type = NivoIntentType.finance;
               break;
             case 'sports':
-              type = JarvisIntentType.sports;
+              type = NivoIntentType.sports;
               break;
             case 'todo':
             case 'task':
-              type = JarvisIntentType.todo;
+              type = NivoIntentType.todo;
               break;
             case 'notes':
             case 'note':
             case 'knowledge':
-              type = JarvisIntentType.notes;
+              type = NivoIntentType.notes;
               break;
             case 'calendar':
             case 'reminder':
             case 'schedule':
-              type = JarvisIntentType.calendar;
+              type = NivoIntentType.calendar;
               break;
             case 'email':
-              type = JarvisIntentType.email;
+              type = NivoIntentType.email;
               break;
             case 'message':
             case 'sms':
             case 'whatsapp':
-              type = JarvisIntentType.message;
+              type = NivoIntentType.message;
               break;
             case 'vision':
             case 'screen':
-              type = JarvisIntentType.vision;
+              type = NivoIntentType.vision;
               break;
             case 'multistep':
             case 'plan':
-              type = JarvisIntentType.multistep;
+              type = NivoIntentType.multistep;
               break;
             case 'smart_home':
             case 'smarthome':
             case 'iot':
-              type = JarvisIntentType.smartHome;
+              type = NivoIntentType.smartHome;
               break;
             case 'commute':
             case 'traffic':
-              type = JarvisIntentType.commute;
+              type = NivoIntentType.commute;
               break;
             case 'macro':
             case 'record':
-              type = JarvisIntentType.macro;
+              type = NivoIntentType.macro;
               break;
             case 'news':
             case 'breaking_news':
-              type = JarvisIntentType.news;
+              type = NivoIntentType.news;
               break;
             case 'workflow':
             case 'mode':
             case 'protocol':
-              type = JarvisIntentType.workflow;
+              type = NivoIntentType.workflow;
               break;
             case 'web_search':
             case 'search':
-              type = JarvisIntentType.webSearch;
+              type = NivoIntentType.webSearch;
               break;
             case 'weather':
-              type = JarvisIntentType.weather;
+              type = NivoIntentType.weather;
               break;
             case 'battery':
-              type = JarvisIntentType.battery;
+              type = NivoIntentType.battery;
               break;
             case 'datetime':
             case 'time':
-              type = JarvisIntentType.datetime;
+              type = NivoIntentType.datetime;
               break;
             case 'torch':
             case 'flashlight':
-              type = JarvisIntentType.torch;
+              type = NivoIntentType.torch;
               break;
             case 'air_gestures':
             case 'air_gesture':
-              type = JarvisIntentType.airGestures;
+              type = NivoIntentType.airGestures;
               break;
             case 'charging_telemetry':
             case 'arc_reactor':
-              type = JarvisIntentType.chargingTelemetry;
+              type = NivoIntentType.chargingTelemetry;
               break;
             case 'polyglot_diplomat':
             case 'translator':
             case 'polyglot':
-              type = JarvisIntentType.polyglotDiplomat;
+              type = NivoIntentType.polyglotDiplomat;
               break;
             case 'code_black':
             case 'lockout':
-              type = JarvisIntentType.codeBlack;
+              type = NivoIntentType.codeBlack;
               break;
             case 'floating_copilot':
             case 'copilot':
-              type = JarvisIntentType.floatingCopilot;
+              type = NivoIntentType.floatingCopilot;
               break;
             case 'airspace_radar':
             case 'airspace':
             case 'radar':
-              type = JarvisIntentType.airspaceRadar;
+              type = NivoIntentType.airspaceRadar;
               break;
             case 'multi_task_dump':
             case 'brain_dump':
             case 'decouple':
-              type = JarvisIntentType.multiTaskDump;
+              type = NivoIntentType.multiTaskDump;
               break;
             case 'optical_solver':
             case 'solver':
-              type = JarvisIntentType.opticalSolver;
+              type = NivoIntentType.opticalSolver;
               break;
             case 'network_audit':
             case 'network':
             case 'wifi_scan':
-              type = JarvisIntentType.networkAudit;
+              type = NivoIntentType.networkAudit;
               break;
             case 'action':
-              type = JarvisIntentType.action;
+              type = NivoIntentType.action;
               break;
             case 'system':
-              type = JarvisIntentType.system;
+              type = NivoIntentType.system;
               break;
             default:
-              type = JarvisIntentType.chat;
+              type = NivoIntentType.chat;
           }
 
-          return JarvisIntent(
+          return NivoIntent(
             type: type,
             spoken: spoken,
-            actionGoal: type == JarvisIntentType.action ? (toolArg ?? speech) : null,
-            systemCommand: type == JarvisIntentType.system ? toolArg : null,
+            actionGoal: type == NivoIntentType.action ? (toolArg ?? speech) : null,
+            systemCommand: type == NivoIntentType.system ? toolArg : null,
             toolArg: toolArg,
           );
         }
       }
     } catch (_) {}
 
-    return JarvisIntent.fallback(speech);
+    return NivoIntent.fallback(speech);
   }
 
-  /// Synthesizes a polished Jarvis voice response given the user's question
+  /// Synthesizes a polished Nivo voice response given the user's question
   /// and the live data returned by a tool (web search, weather, battery, etc.).
   Future<String> answerWithToolResult({
     required String userQuestion,
@@ -1149,7 +1149,7 @@ Respond with ONLY a single JSON object:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent personal AI companion created and built by Abuzar.
+You are Nivo, an elite, highly intelligent personal AI companion created and built by Abuzar.
 The user asked: "$userQuestion"
 Retrieved real-time information:
 "$toolResult"
@@ -1167,7 +1167,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
    - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that, sir?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
 4. VOICE SYNTHESIS RULES:
    - Address the user respectfully as "sir" (or by their name if introduced). Creator is always Abuzar.
-   - Always write your name as "Jarvis" (never use dots or spell it out).
+   - Always write your name as "Nivo" (never use dots or spell it out).
    - Write ONLY clean spoken prose designed for voice synthesis (NO markdown asterisks, hashtags, bullet points, numbers, or brackets).
 ''';
 
@@ -1186,7 +1186,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }
 
   /// Multimodal vision completion using standard OpenAI / OpenRouter / Ollama format.
-  /// Used by "Jarvis Eye" to inspect physical objects, circuits, documents, and receipts.
+  /// Used by "Nivo Eye" to inspect physical objects, circuits, documents, and receipts.
   Future<String> completeMultimodal({
     required String prompt,
     required String base64Image,
@@ -1194,7 +1194,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Jarvis Eye").
+You are Nivo, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Nivo Eye").
 Analyze the provided visual image with exceptional detail and precision.
 1. Identify physical objects, devices, circuits, documents, receipts, warning lights, text, or errors.
 2. Formulate your findings into 2 to 3 articulate, courteous sentences in the style of a British butler and brilliant tech advisor.
@@ -1228,12 +1228,12 @@ Analyze the provided visual image with exceptional detail and precision.
     }
   }
 
-  /// Summarizes the current screen or web article for the J.A.R.V.I.S. Floating HUD.
+  /// Summarizes the current screen or web article for the NIVO Floating HUD.
   /// Produces a crisp, articulate 2-3 sentence executive briefing.
   Future<String> summarizeScreenContent(String screenText) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar.
+You are Nivo, an elite, highly intelligent AI assistant created and built by Abuzar.
 The user is viewing an article or screen on their device and requested an executive briefing.
 1. Formulate a 2 to 3 sentence concise, insightful executive summary of the content.
 2. Address the user politely as "sir" (or by their name if introduced). Never assume the user is Abuzar.
@@ -1298,7 +1298,7 @@ The user is viewing an article or screen on their device and requested an execut
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
         'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'PrivateAgent',
+        'X-Title': 'NIVO',
       },
     };
 

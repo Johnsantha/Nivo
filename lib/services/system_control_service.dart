@@ -100,7 +100,7 @@ class SystemControlService {
   Future<bool> setAlarm({
     required int hour,
     required int minute,
-    String label = 'PrivateAgent alarm',
+    String label = 'NIVO alarm',
   }) async {
     if (!Platform.isAndroid) return false;
     try {

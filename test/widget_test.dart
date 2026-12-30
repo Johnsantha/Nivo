@@ -6,7 +6,7 @@ import 'package:private_agent/app.dart';
 import 'package:private_agent/models/skill.dart';
 import 'package:private_agent/models/task_step.dart';
 import 'package:private_agent/screens/settings/settings_screen.dart';
-import 'package:private_agent/services/jarvis_tools_service.dart';
+import 'package:private_agent/services/nivo_tools_service.dart';
 import 'package:private_agent/services/settings_service.dart';
 import 'package:private_agent/services/voice_service.dart';
 import 'package:private_agent/services/workflow_service.dart';
@@ -91,8 +91,8 @@ void main() {
       await settings.setAppMode(AppMode.chat);
       expect(settings.appMode, AppMode.chat);
 
-      await settings.setAppMode(AppMode.jarvis);
-      expect(settings.appMode, AppMode.jarvis);
+      await settings.setAppMode(AppMode.nivo);
+      expect(settings.appMode, AppMode.nivo);
 
       await settings.setAppMode(AppMode.agent);
       expect(settings.appMode, AppMode.agent);
@@ -114,7 +114,7 @@ void main() {
     await tester.pumpWidget(const PrivateAgentApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Meet J.A.R.V.I.S.'), findsOneWidget);
+    expect(find.text('Meet NIVO'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
   });
 
@@ -155,13 +155,13 @@ void main() {
     expect(settings.model, 'qwen2.5:7b');
   });
 
-  group('JARVIS & Hermes Workflow tests', () {
+  group('NIVO & Hermes Workflow tests', () {
     test('WorkflowService matches study, sleep, and cinema protocols', () async {
       SharedPreferences.setMockInitialValues({});
       final workflows = WorkflowService.instance;
       await workflows.init();
 
-      final studyMatch = workflows.findMatch('Jarvis I have to study for exams');
+      final studyMatch = workflows.findMatch('Nivo I have to study for exams');
       expect(studyMatch, isNotNull);
       expect(studyMatch!.id, 'study');
       expect(studyMatch.brightness, 0.45);
@@ -178,41 +178,41 @@ void main() {
       expect(cinemaMatch.volume, 0.70);
     });
 
-    test('SettingsService persists JARVIS configuration', () async {
+    test('SettingsService persists NIVO configuration', () async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService.instance;
       await settings.init();
 
-      expect(settings.jarvisAlwaysOn, isTrue);
-      expect(settings.jarvisVoice, 'paul');
-      expect(settings.jarvisNeuralVoice, 'en-GB-RyanNeural');
+      expect(settings.nivoAlwaysOn, isTrue);
+      expect(settings.nivoVoice, 'paul');
+      expect(settings.nivoNeuralVoice, 'en-GB-RyanNeural');
       expect(settings.useNeuralVoice, isTrue);
-      expect(settings.jarvisWorkflowsEnabled, isTrue);
+      expect(settings.nivoWorkflowsEnabled, isTrue);
 
-      await settings.setJarvisAlwaysOn(false);
-      await settings.setJarvisVoice('friday');
-      await settings.setJarvisNeuralVoice('en-US-GuyNeural');
+      await settings.setNivoAlwaysOn(false);
+      await settings.setNivoVoice('friday');
+      await settings.setNivoNeuralVoice('en-US-GuyNeural');
       await settings.setUseNeuralVoice(false);
-      await settings.setJarvisWorkflowsEnabled(false);
+      await settings.setNivoWorkflowsEnabled(false);
 
-      expect(settings.jarvisAlwaysOn, isFalse);
-      expect(settings.jarvisVoice, 'friday');
-      expect(settings.jarvisNeuralVoice, 'en-US-GuyNeural');
+      expect(settings.nivoAlwaysOn, isFalse);
+      expect(settings.nivoVoice, 'friday');
+      expect(settings.nivoNeuralVoice, 'en-US-GuyNeural');
       expect(settings.useNeuralVoice, isFalse);
-      expect(settings.jarvisWorkflowsEnabled, isFalse);
+      expect(settings.nivoWorkflowsEnabled, isFalse);
     });
 
-    test('JarvisToolsService formats temporal diagnostics', () {
-      final dt = JarvisToolsService.instance.getCurrentDateTime();
+    test('NivoToolsService formats temporal diagnostics', () {
+      final dt = NivoToolsService.instance.getCurrentDateTime();
       expect(dt, isNotEmpty);
       expect(dt.contains(DateTime.now().year.toString()), isTrue);
     });
 
-    test('VoiceService sanitizes J.A.R.V.I.S. into natural spoken Jarvis', () {
+    test('VoiceService sanitizes NIVO into natural spoken Nivo', () {
       final voice = VoiceService.instance;
-      expect(voice.sanitizeForSpeech('I am J.A.R.V.I.S., sir.'), 'I am Jarvis, sir.');
-      expect(voice.sanitizeForSpeech('Hello J.A.R.V.I.S'), 'Hello Jarvis');
-      expect(voice.sanitizeForSpeech('Welcome to JARVIS mode'), 'Welcome to Jarvis mode');
+      expect(voice.sanitizeForSpeech('I am NIVO, sir.'), 'I am Nivo, sir.');
+      expect(voice.sanitizeForSpeech('Hello NIVO'), 'Hello Nivo');
+      expect(voice.sanitizeForSpeech('Welcome to NIVO mode'), 'Welcome to Nivo mode');
     });
   });
 }

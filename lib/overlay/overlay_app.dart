@@ -38,19 +38,19 @@ class _OverlayAppState extends State<OverlayApp>
 
   bool _expanded = false;
 
-  // JARVIS Real-Time Phase State
-  String _jarvisPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
-  String _jarvisStatus = 'STANDBY // SAY "HEY JARVIS"';
+  // NIVO Real-Time Phase State
+  String _nivoPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
+  String _nivoStatus = 'STANDBY // SAY "HEY NIVO"';
   String? _screenSummary;
   String _summaryTitle = 'Screen Article Summary';
 
   bool get _busy =>
-      _jarvisPhase == 'thinking' ||
-      _jarvisPhase == 'speaking' ||
-      _jarvisPhase == 'executing';
+      _nivoPhase == 'thinking' ||
+      _nivoPhase == 'speaking' ||
+      _nivoPhase == 'executing';
 
   Color get _currentColor {
-    if (_jarvisPhase == 'listening') {
+    if (_nivoPhase == 'listening') {
       return const Color(0xFF00E676); // Emerald Green (Listening)
     }
     if (_busy) {
@@ -85,10 +85,10 @@ class _OverlayAppState extends State<OverlayApp>
       if (decoded is! Map) return;
 
       final type = decoded['type'];
-      if (type == 'jarvis_state') {
+      if (type == 'nivo_state') {
         setState(() {
-          _jarvisPhase = decoded['phase']?.toString() ?? _jarvisPhase;
-          _jarvisStatus = decoded['status']?.toString() ?? _jarvisStatus;
+          _nivoPhase = decoded['phase']?.toString() ?? _nivoPhase;
+          _nivoStatus = decoded['status']?.toString() ?? _nivoStatus;
         });
       } else if (type == 'screen_summary') {
         setState(() {
@@ -140,7 +140,7 @@ class _OverlayAppState extends State<OverlayApp>
 
   Widget _buildBubble() {
     final color = _currentColor;
-    final isListening = _jarvisPhase == 'listening';
+    final isListening = _nivoPhase == 'listening';
     final isComputing = _busy;
 
     return Center(
@@ -268,7 +268,7 @@ class _OverlayAppState extends State<OverlayApp>
           child: Row(
             children: [
               const Text(
-                'J.A.R.V.I.S.',
+                'NIVO',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -285,7 +285,7 @@ class _OverlayAppState extends State<OverlayApp>
                   border: Border.all(color: color.withValues(alpha: 0.5), width: 0.8),
                 ),
                 child: Text(
-                  _jarvisPhase.toUpperCase(),
+                  _nivoPhase.toUpperCase(),
                   style: TextStyle(color: color, fontSize: 8.5, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -374,7 +374,7 @@ class _OverlayAppState extends State<OverlayApp>
                   label: const Text('Read Aloud', style: TextStyle(fontSize: 11)),
                   onPressed: () {
                     if (_screenSummary != null) {
-                      _sendCommand({'command': 'jarvis_command', 'goal': 'speak ${_screenSummary!}'});
+                      _sendCommand({'command': 'nivo_command', 'goal': 'speak ${_screenSummary!}'});
                     }
                   },
                 ),

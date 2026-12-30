@@ -12,7 +12,7 @@ import 'package:private_agent/services/finance_tracking_service.dart';
 import 'package:private_agent/services/form_filling_service.dart';
 import 'package:private_agent/services/hermes_evolution_service.dart';
 import 'package:private_agent/services/inbox_service.dart';
-import 'package:private_agent/services/jarvis_service.dart';
+import 'package:private_agent/services/nivo_service.dart';
 import 'package:private_agent/services/macro_recorder_service.dart';
 import 'package:private_agent/services/message_drafting_service.dart';
 import 'package:private_agent/services/notes_knowledge_service.dart';
@@ -82,13 +82,13 @@ void main() {
       final personality = PersonalityService.instance;
       await personality.init();
 
-      await personality.setArchetype(PersonalityArchetype.jarvis);
+      await personality.setArchetype(PersonalityArchetype.nivo);
       await personality.setFormality(FormalityLevel.formal);
       await personality.setHumor(HumorLevel.subtle);
 
-      final jarvisPrompt = personality.buildPersonaPrompt('Please help me quickly');
-      expect(jarvisPrompt, contains('ARCHETYPE: You are Jarvis'));
-      expect(jarvisPrompt, contains('FORMALITY'));
+      final nivoPrompt = personality.buildPersonaPrompt('Please help me quickly');
+      expect(nivoPrompt, contains('ARCHETYPE: You are Nivo'));
+      expect(nivoPrompt, contains('FORMALITY'));
 
       // Emotional state detection
       final urgentEmotion = personality.detectEmotion('Please hurry, this is an emergency ASAP!');
@@ -115,7 +115,7 @@ void main() {
         title: 'Team Architecture Sync',
         dateTime: DateTime(now.year, now.month, now.day, now.hour, now.minute),
         isReminder: false,
-        description: 'Discuss Jarvis neural integration',
+        description: 'Discuss Nivo neural integration',
       );
 
       expect(calendar.items.any((i) => i.id == item.id), isTrue);
@@ -330,73 +330,69 @@ void main() {
     });
 
     test('Hands-Free Voice Confirmation: Affirmative response classification', () {
-      expect(JarvisService.isAffirmativeResponse('yes'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('yeah please'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('sure'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('turn it on'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('do it'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('engage'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('activate'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('ok go ahead'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('sounds good'), isTrue);
+      expect(NivoService.isAffirmativeResponse('yes'), isTrue);
+      expect(NivoService.isAffirmativeResponse('yeah please'), isTrue);
+      expect(NivoService.isAffirmativeResponse('sure'), isTrue);
+      expect(NivoService.isAffirmativeResponse('turn it on'), isTrue);
+      expect(NivoService.isAffirmativeResponse('do it'), isTrue);
+      expect(NivoService.isAffirmativeResponse('engage'), isTrue);
+      expect(NivoService.isAffirmativeResponse('activate'), isTrue);
+      expect(NivoService.isAffirmativeResponse('ok go ahead'), isTrue);
+      expect(NivoService.isAffirmativeResponse('sounds good'), isTrue);
     });
 
     test('Hands-Free Voice Confirmation: Negative response classification', () {
-      expect(JarvisService.isNegativeResponse('no'), isTrue);
-      expect(JarvisService.isNegativeResponse('nope'), isTrue);
-      expect(JarvisService.isNegativeResponse('not now'), isTrue);
-      expect(JarvisService.isNegativeResponse('cancel'), isTrue);
-      expect(JarvisService.isNegativeResponse('never mind'), isTrue);
-      expect(JarvisService.isNegativeResponse('later'), isTrue);
-      expect(JarvisService.isNegativeResponse('dismiss'), isTrue);
-      expect(JarvisService.isNegativeResponse('leave it'), isTrue);
+      expect(NivoService.isNegativeResponse('no'), isTrue);
+      expect(NivoService.isNegativeResponse('nope'), isTrue);
+      expect(NivoService.isNegativeResponse('not now'), isTrue);
+      expect(NivoService.isNegativeResponse('cancel'), isTrue);
+      expect(NivoService.isNegativeResponse('never mind'), isTrue);
+      expect(NivoService.isNegativeResponse('later'), isTrue);
+      expect(NivoService.isNegativeResponse('dismiss'), isTrue);
+      expect(NivoService.isNegativeResponse('leave it'), isTrue);
     });
   });
 
   group('Desk Mode: Wake Word Gating & Ambient Chatter Rejection', () {
     test('Rejects ambient conversations between friends sitting near desk', () {
-      expect(JarvisService.extractWakeCommand('Hey man did you see the match yesterday'), isNull);
-      expect(JarvisService.extractWakeCommand('Bro what are we having for lunch'), isNull);
-      expect(JarvisService.extractWakeCommand('I searched that on google earlier'), isNull);
-      expect(JarvisService.extractWakeCommand('Pass me that jar, visitor is here'), isNull);
-      expect(JarvisService.extractWakeCommand('What are today to new headlines'), isNull);
+      expect(NivoService.extractWakeCommand('Hey man did you see the match yesterday'), isNull);
+      expect(NivoService.extractWakeCommand('Bro what are we having for lunch'), isNull);
+      expect(NivoService.extractWakeCommand('I searched that on google earlier'), isNull);
+      expect(NivoService.extractWakeCommand('Pass me that jar, visitor is here'), isNull);
+      expect(NivoService.extractWakeCommand('What are today to new headlines'), isNull);
     });
 
-    test('Accurately detects Jarvis wake phrases and extracts user commands', () {
-      // User says: "Hey Jarvis what are today to new headlines"
+    test('Accurately detects Nivo wake phrases and extracts user commands', () {
+      // User says: "Hey Nivo what are today to new headlines"
       expect(
-        JarvisService.extractWakeCommand('Hey Jarvis, what are today to new headlines'),
+        NivoService.extractWakeCommand('Hey Nivo, what are today to new headlines'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('jarvis what are today to new headlines'),
+        NivoService.extractWakeCommand('nivo what are today to new headlines'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('Hello Jarvis what are today to new headlines?'),
+        NivoService.extractWakeCommand('Hello Nivo what are today to new headlines?'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('what are today to new headlines, Jarvis?'),
+        NivoService.extractWakeCommand('what are today to new headlines, Nivo?'),
         'what are today to new headlines',
       );
     });
 
     test('Recognizes stand-alone wake greetings', () {
-      expect(JarvisService.extractWakeCommand('Hey Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hey, Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Jarvis!'), '');
-      expect(JarvisService.extractWakeCommand('Hello Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hello, Jarvis!'), '');
-      expect(JarvisService.extractWakeCommand('Ok Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hi Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Javis'), '');
-      expect(JarvisService.extractWakeCommand('Wake up Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Jarvis wake up'), '');
-      expect(JarvisService.extractWakeCommand('Hey service'), '');
-      expect(JarvisService.extractWakeCommand('Hey Travis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Davis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Davies'), '');
+      expect(NivoService.extractWakeCommand('Hey Nivo'), '');
+      expect(NivoService.extractWakeCommand('Hey, Nivo'), '');
+      expect(NivoService.extractWakeCommand('Nivo!'), '');
+      expect(NivoService.extractWakeCommand('Hello Nivo'), '');
+      expect(NivoService.extractWakeCommand('Hello, Nivo!'), '');
+      expect(NivoService.extractWakeCommand('Ok Nivo'), '');
+      expect(NivoService.extractWakeCommand('Hi Nivo'), '');
+      expect(NivoService.extractWakeCommand('Hey Neevo'), '');
+      expect(NivoService.extractWakeCommand('Wake up Nivo'), '');
+      expect(NivoService.extractWakeCommand('Nivo wake up'), '');
     });
   });
 
@@ -406,7 +402,7 @@ void main() {
       await hermes.resetAll();
 
       expect(hermes.soulMd, contains('SOUL.md'));
-      expect(hermes.soulMd, contains('J.A.R.V.I.S.'));
+      expect(hermes.soulMd, contains('NIVO'));
       expect(hermes.userMd, contains('USER.md'));
       expect(hermes.userMd, contains('Operator Profile'));
       expect(hermes.agentMd, contains('AGENT.md'));
@@ -438,7 +434,7 @@ void main() {
 
       // Test reset soul
       await hermes.resetSoul();
-      expect(hermes.soulMd, contains('J.A.R.V.I.S. Core Identity'));
+      expect(hermes.soulMd, contains('NIVO Core Identity'));
 
       // Clean up
       await hermes.resetAll();
@@ -482,7 +478,7 @@ void main() {
   });
 
   group('New Advanced Capabilities: Vision, Macro Recorder, Smart Home, Commute', () {
-    test('Jarvis Eye Optical Perception synthesizes visual feedback', () async {
+    test('Nivo Eye Optical Perception synthesizes visual feedback', () async {
       final vision = VisionPerceptionService.instance;
       final mockResult = VisionAnalysisResult(
         description: 'Optical analysis: Printed circuit board with dual LM358 operational amplifiers.',
@@ -567,24 +563,24 @@ void main() {
     });
 
     test('AiService accurately routes new intents via fallback', () {
-      final eyeIntent = JarvisIntent.fallback('Jarvis look at this component');
-      expect(eyeIntent.type, JarvisIntentType.vision);
+      final eyeIntent = NivoIntent.fallback('Nivo look at this component');
+      expect(eyeIntent.type, NivoIntentType.vision);
 
-      final macroIntent = JarvisIntent.fallback('record macro Order Starbucks');
-      expect(macroIntent.type, JarvisIntentType.macro);
+      final macroIntent = NivoIntent.fallback('record macro Order Starbucks');
+      expect(macroIntent.type, NivoIntentType.macro);
 
-      final smartHomeIntent = JarvisIntent.fallback('turn on the living room light');
-      expect(smartHomeIntent.type, JarvisIntentType.smartHome);
+      final smartHomeIntent = NivoIntent.fallback('turn on the living room light');
+      expect(smartHomeIntent.type, NivoIntentType.smartHome);
 
-      final commuteIntent = JarvisIntent.fallback('how is traffic to work today');
-      expect(commuteIntent.type, JarvisIntentType.commute);
+      final commuteIntent = NivoIntent.fallback('how is traffic to work today');
+      expect(commuteIntent.type, NivoIntentType.commute);
 
-      final installIntent = JarvisIntent.fallback('install instagram');
-      expect(installIntent.type, JarvisIntentType.action);
+      final installIntent = NivoIntent.fallback('install instagram');
+      expect(installIntent.type, NivoIntentType.action);
       expect(installIntent.actionGoal, 'install instagram');
 
-      final downloadIntent = JarvisIntent.fallback('download whatsapp');
-      expect(downloadIntent.type, JarvisIntentType.action);
+      final downloadIntent = NivoIntent.fallback('download whatsapp');
+      expect(downloadIntent.type, NivoIntentType.action);
     });
 
     test('TaskStep.tryParse handles action aliases, JSON formats, and natural language outputs', () {
@@ -792,7 +788,7 @@ void main() {
       expect(wf.findMatch('explain quantum computing'), isNull);
 
       // Verify legitimate workflow commands still work
-      final study = wf.findMatch('Jarvis activate study mode');
+      final study = wf.findMatch('Nivo activate study mode');
       expect(study, isNotNull);
       expect(study!.id, 'study');
 
@@ -811,14 +807,14 @@ void main() {
       expect(generalAck.isNotEmpty, true);
     });
 
-    test('JarvisIntent fallback treats questions as webSearch or chat rather than workflows', () {
-      final intent = JarvisIntent.fallback('what is machine learning');
-      expect(intent.type, anyOf(JarvisIntentType.webSearch, JarvisIntentType.chat));
-      expect(intent.type, isNot(JarvisIntentType.workflow));
+    test('NivoIntent fallback treats questions as webSearch or chat rather than workflows', () {
+      final intent = NivoIntent.fallback('what is machine learning');
+      expect(intent.type, anyOf(NivoIntentType.webSearch, NivoIntentType.chat));
+      expect(intent.type, isNot(NivoIntentType.workflow));
 
-      final chatIntent = JarvisIntent.fallback('tell me a creative bedtime story about space');
-      expect(chatIntent.type, JarvisIntentType.chat);
-      expect(chatIntent.type, isNot(JarvisIntentType.workflow));
+      final chatIntent = NivoIntent.fallback('tell me a creative bedtime story about space');
+      expect(chatIntent.type, NivoIntentType.chat);
+      expect(chatIntent.type, isNot(NivoIntentType.workflow));
     });
   });
 
@@ -876,7 +872,7 @@ void main() {
       expect(black.isArmed, isFalse);
 
       await black.arm();
-      expect(black.checkVoiceDisarm('stand down jarvis'), isTrue);
+      expect(black.checkVoiceDisarm('stand down nivo'), isTrue);
       expect(black.isArmed, isFalse);
     });
 
@@ -964,19 +960,19 @@ void main() {
       expect(report.vulnerabilities.first, contains('RTSP Video feed'));
     });
 
-    test('9. JarvisIntent.fallback routes all 9 superpowers to correct intents', () {
-      expect(JarvisIntent.fallback('activate air gestures').type, JarvisIntentType.airGestures);
-      expect(JarvisIntent.fallback('charging telemetry').type, JarvisIntentType.chargingTelemetry);
-      expect(JarvisIntent.fallback('activate polyglot diplomat').type, JarvisIntentType.polyglotDiplomat);
-      expect(JarvisIntent.fallback('activate code black').type, JarvisIntentType.codeBlack);
-      expect(JarvisIntent.fallback('activate floating copilot').type, JarvisIntentType.floatingCopilot);
-      expect(JarvisIntent.fallback('what is flying above me').type, JarvisIntentType.airspaceRadar);
+    test('9. NivoIntent.fallback routes all 9 superpowers to correct intents', () {
+      expect(NivoIntent.fallback('activate air gestures').type, NivoIntentType.airGestures);
+      expect(NivoIntent.fallback('charging telemetry').type, NivoIntentType.chargingTelemetry);
+      expect(NivoIntent.fallback('activate polyglot diplomat').type, NivoIntentType.polyglotDiplomat);
+      expect(NivoIntent.fallback('activate code black').type, NivoIntentType.codeBlack);
+      expect(NivoIntent.fallback('activate floating copilot').type, NivoIntentType.floatingCopilot);
+      expect(NivoIntent.fallback('what is flying above me').type, NivoIntentType.airspaceRadar);
       expect(
-        JarvisIntent.fallback('remind me to call Bob at 5pm and draft a message to Alice').type,
-        JarvisIntentType.multiTaskDump,
+        NivoIntent.fallback('remind me to call Bob at 5pm and draft a message to Alice').type,
+        NivoIntentType.multiTaskDump,
       );
-      expect(JarvisIntent.fallback('Jarvis, solve this equation').type, JarvisIntentType.opticalSolver);
-      expect(JarvisIntent.fallback('audit my network').type, JarvisIntentType.networkAudit);
+      expect(NivoIntent.fallback('Nivo, solve this equation').type, NivoIntentType.opticalSolver);
+      expect(NivoIntent.fallback('audit my network').type, NivoIntentType.networkAudit);
     });
 
     test('10. OpticalSolverService classifies domains and provides structured solutions', () {
@@ -987,20 +983,20 @@ void main() {
       solver.activeMode = OpticalSolveMode.auto;
     });
 
-    test('11. Jarvis visual screen style can switch between Arc Reactor and Jarvis suit', () async {
+    test('11. Nivo visual screen style can switch between Arc Reactor and Nivo suit', () async {
       final settings = SettingsService.instance;
       await settings.init();
 
       // Default should be arcReactor
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
+      expect(settings.nivoScreenStyle, NivoScreenStyle.arcReactor);
 
-      // Switch to jarvis suit hologram
-      await settings.setJarvisScreenStyle(JarvisScreenStyle.jarvis);
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.jarvis);
+      // Switch to nivo suit hologram
+      await settings.setNivoScreenStyle(NivoScreenStyle.nivo);
+      expect(settings.nivoScreenStyle, NivoScreenStyle.nivo);
 
       // Switch back to arcReactor
-      await settings.setJarvisScreenStyle(JarvisScreenStyle.arcReactor);
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
+      await settings.setNivoScreenStyle(NivoScreenStyle.arcReactor);
+      expect(settings.nivoScreenStyle, NivoScreenStyle.arcReactor);
     });
   });
 }

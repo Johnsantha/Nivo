@@ -104,7 +104,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/icon/genie_logo.png
+    - assets/icon/nivo_logo.png
     - assets/images/
 
   # To add assets to your application, add an assets section, like this:

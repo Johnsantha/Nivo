@@ -121,10 +121,10 @@ ${_memory.buildMemoryContext()}''', request);
     try {
       await FlutterLocalNotificationsPlugin().show(
         id: 7002,
-        title: 'JARVIS',
+        title: 'NIVO',
         body: message,
         notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails('butler', 'JARVIS replies',
+          android: AndroidNotificationDetails('butler', 'NIVO replies',
               importance: Importance.high,
               priority: Priority.high,
               styleInformation: BigTextStyleInformation('')),
