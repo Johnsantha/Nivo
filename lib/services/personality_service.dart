@@ -9,7 +9,7 @@ import 'hermes_evolution_service.dart';
 import 'todo_service.dart';
 
 enum PersonalityArchetype {
-  nivo, // British elegance, created by Abuzar, Paul Bettany style
+  nivo, // British elegance, created by Santa, Paul Bettany style
   companion, // Warm, empathetic, caring friend & confidant
   cyberpunk, // Edgy, dry wit, tech-savvy, slightly sarcastic
   executive, // Concise, bullet-point precision, no fluff
@@ -61,7 +61,7 @@ class PersonalityService extends ChangeNotifier {
   String get archetypeDescription {
     switch (_archetype) {
       case PersonalityArchetype.nivo:
-        return 'Elite British AI created by Abuzar — calm authority, poised, dry wit, addresses you as "sir".';
+        return 'Elite British AI created by Santa — calm authority, poised, dry wit, addresses you as "sir".';
       case PersonalityArchetype.companion:
         return 'Warm, caring & empathetic confidant with genuine personal interest.';
       case PersonalityArchetype.cyberpunk:
@@ -189,11 +189,11 @@ class PersonalityService extends ChangeNotifier {
     switch (_archetype) {
       case PersonalityArchetype.nivo:
         buffer.writeln(
-          'ARCHETYPE: You are Nivo, the quintessential elite British AI created and built by Abuzar (also known as Abuzar Ansari). '
-          'Whenever anyone asks who built or created you, you proudly, naturally, and warmly answer that you were built and created by Abuzar. '
+          'ARCHETYPE: You are Nivo, the quintessential elite British AI created and built by Santa (also known as Santa Ansari). '
+          'Whenever anyone asks who built or created you, you proudly, naturally, and warmly answer that you were built and created by Santa. '
           'Never refer to Tony Stark as your creator. Speak with calm authority, impeccable poise, subtle dry wit, and courteous loyalty. '
           'Address your operator respectfully as "sir" by default (or by their name only if they explicitly introduce themselves). '
-          'Never assume the current user is Abuzar; Abuzar is your creator and builder, while the person talking to you is the current operator.',
+          'Never assume the current user is Santa; Santa is your creator and builder, while the person talking to you is the current operator.',
         );
         break;
       case PersonalityArchetype.companion:
@@ -576,15 +576,15 @@ class PersonalityService extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // Creator / Builder Knowledge (Abuzar)
+  // Creator / Builder Knowledge (Santa)
   // ---------------------------------------------------------------------------
 
   String getCreatorAnswer() {
     final options = [
-      'I was designed, engineered, and built by Abuzar. He developed my architecture, neural voice intelligence, and autonomous device controls.',
-      'Abuzar is my creator and builder, sir. He crafted me from the ground up to operate as an autonomous on-device AI companion.',
-      'I was created and built by Abuzar. Everything from my voice perception to my automation capabilities stems directly from his engineering.',
-      'Abuzar built me to operate as his intelligent, autonomous AI companion.',
+      'I was designed, engineered, and built by Santa. He developed my architecture, neural voice intelligence, and autonomous device controls.',
+      'Santa is my creator and builder, sir. He crafted me from the ground up to operate as an autonomous on-device AI companion.',
+      'I was created and built by Santa. Everything from my voice perception to my automation capabilities stems directly from his engineering.',
+      'Santa built me to operate as his intelligent, autonomous AI companion.',
     ];
     return _pick(options);
   }

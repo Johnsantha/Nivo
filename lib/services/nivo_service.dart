@@ -1208,7 +1208,7 @@ class NivoService extends ChangeNotifier {
       return;
     }
 
-    // 3e-2b. Creator & Builder Identity (Built by Abuzar)
+    // 3e-2b. Creator & Builder Identity (Built by Santa)
     if (lower.contains('who built you') ||
         lower.contains('who created you') ||
         lower.contains('who made you') ||
@@ -1228,7 +1228,7 @@ class NivoService extends ChangeNotifier {
       final reply = PersonalityService.instance.getCreatorAnswer();
       _lastNivoSpeech = reply;
       _phase = NivoPhase.speaking;
-      _statusMessage = 'CREATOR // ABUZAR';
+      _statusMessage = 'CREATOR // Santa';
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
